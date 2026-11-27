@@ -13,4 +13,5 @@ pytest_plugins = [
     "framework.fixtures.data",  # backdoor, factories, cleanup
     "framework.fixtures.reporting",  # Allure results, labels, failure attachments
     "framework.fixtures.ai",  # optional AI analysis (--ai-analysis), `ai` fixture
+    "framework.fixtures.bdd",  # Gherkin steps as Allure steps, BDD failure evidence
 ]

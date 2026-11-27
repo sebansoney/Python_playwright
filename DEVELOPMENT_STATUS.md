@@ -1,6 +1,6 @@
 # Development Status
 
-_Last updated: 2026-11-20_
+_Last updated: 2026-11-27_
 
 ## Current state
 **All 10 phases complete.** Repository: <https://github.com/sebansoney/Python_playwright> (public).
@@ -16,6 +16,36 @@ first real Claude API call (see "Needs your action").
 | Lint / format (ruff) | clean |
 | Secret scans (results, sample report, AI prompts, committed files) | 0 findings |
 | **GitHub Actions run #1** (Ubuntu, 2026-11-20) | all 6 jobs green: lint + self-tests 27 s, API 22 s, UI + integration Chromium 1m27s / WebKit 1m42s / Firefox 2m21s, report 23 s; artifacts incl. merged `allure-report` |
+
+## BDD extension (Gherkin, pytest-bdd) - in progress
+Requested 2026-11-27: "add cucumber behaviour (BDD) and convert tests". Agreed: BDD **alongside**
+the plain pytest tests (nothing removed), covering UI, integration and API. Done in steps:
+
+| Step | Scope | Status |
+|---|---|---|
+| B1 | Plumbing + all UI tests as features (5 features, 38 scenarios) | **Done** - awaiting your review |
+| B2 | UI + API integration tests as features (17) | Pending your go-ahead |
+| B3 | API tests as features (96) | Pending your go-ahead |
+
+B1 verification (2026-11-27):
+
+| Check | Result |
+|---|---|
+| BDD scenarios, Chromium, `-n 4` | 38 passed (same coverage, smoke 9 / sanity 2 like `tests/ui`) |
+| BDD scenarios, Firefox + WebKit, `-n 4` | 76 passed |
+| Login feature in visible Google Chrome (`--browser-channel chrome --headed`) | 6 passed |
+| Whole suite, `-n 4`, Chromium | 276 passed, 1 skipped (opt-in live AI) |
+| `run_tests.ps1 -Suite bdd` | 38 passed |
+| Deliberately failing scenario (removed afterwards) | Allure: Gherkin steps, failed step marked, screenshot, trace, DOM snapshot; undefined step shows a paste-ready snippet |
+| Framework self-tests | 87 passed (12 new: BDD markers, scenario lookup, no secrets in features, every feature bound) |
+| ruff check / format | clean |
+| GitHub Actions | not run yet (changes not pushed) |
+
+Found and fixed while building B1: pytest-bdd 8.1 does not work with pytest 9 (moved to 9.0.1);
+BDD failures had no screenshot/trace/DOM attachments (step fixtures were invisible to the
+reporting hooks); `--browser a --browser b` ran BDD scenarios on one browser only; the Allure
+feature label used the file name instead of the Gherkin `Feature:` (pytest-bdd 9 moved the
+scenario lookup).
 
 ## Phase summary
 | Phase | Delivered | Key verification |

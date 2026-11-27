@@ -4,7 +4,7 @@
   ``--alluredir`` still overrides. Old results are removed ONCE per run by the main
   process before xdist workers start (allure's own --clean-alluredir would let a late
   worker delete results an early worker already wrote).
-* Labels: epic = test layer, feature = test module, severity from markers.
+* Labels: epic = layer, feature = test module (BDD: Gherkin Feature), severity from markers.
 * Failed UI tests get the screenshot / trace / video kept by pytest-playwright.
 * Failed tests get their (redacted) API exchanges.
 * environment.properties + categories.json describe the run.
@@ -26,6 +26,7 @@ from playwright.sync_api import BrowserContext, Page
 
 from framework.api.http_client import ApiExchangeLog
 from framework.core.app_server import RUN_ID_ENV
+from framework.core.bdd import bdd_scenario
 from framework.core.logging_config import get_logger
 from framework.core.paths import PROJECT_ROOT, resolve_project_path
 from framework.core.redaction import get_redactor
@@ -90,14 +91,23 @@ def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item
             continue
         if not parts:
             continue
-        epic = _EPICS.get(parts[0])
+        scenario = bdd_scenario(item)
+        layer = parts[1] if parts[0] == "bdd" and len(parts) > 2 else parts[0]
+        epic = _EPICS.get(layer)
         if epic:
+            epic = f"{epic} (BDD)" if parts[0] == "bdd" else epic
             item.add_marker(pytest.mark.allure_label(epic, label_type="epic"))
-        feature = " ".join(
-            w.capitalize() for w in Path(parts[-1]).stem.removeprefix("test_").split("_")
-        )
-        for word, acronym in _ACRONYMS.items():
-            feature = feature.replace(word, acronym)
+        if scenario is not None:  # Gherkin: Feature -> feature, Rule -> story
+            feature = scenario.feature.name
+            if scenario.rule is not None:
+                item.add_marker(pytest.mark.allure_label(scenario.rule.name, label_type="story"))
+            item.add_marker(pytest.mark.allure_label("bdd", label_type="tag"))
+        else:
+            feature = " ".join(
+                w.capitalize() for w in Path(parts[-1]).stem.removeprefix("test_").split("_")
+            )
+            for word, acronym in _ACRONYMS.items():
+                feature = feature.replace(word, acronym)
         item.add_marker(pytest.mark.allure_label(feature, label_type="feature"))
         severity = next((s for m, s in _SEVERITY.items() if item.get_closest_marker(m)), "normal")
         item.add_marker(pytest.mark.allure_label(severity, label_type="severity"))

@@ -9,11 +9,11 @@ system under test.
 
 | | |
 |---|---|
-| Tests | 38 UI · 96 API · 17 integration · 75 framework self-tests (+1 opt-in live AI test) |
+| Tests | 38 UI · 96 API · 17 integration · 38 BDD (Gherkin) scenarios · 87 framework self-tests (+1 opt-in live AI test) |
 | Browsers | Chromium, Firefox, WebKit |
 | Status | All 10 phases complete - see [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md) |
 | Design | [ARCHITECTURE.md](ARCHITECTURE.md) · [Requirements traceability](docs/requirements_traceability.md) |
-| Guides | [UI](docs/ui_testing_guide.md) · [API](docs/api_testing_guide.md) · [Integration](docs/integration_testing_guide.md) · [Reporting](docs/reporting_guide.md) · [AI](docs/ai_guide.md) · [CI](docs/ci_guide.md) · [Sample app](docs/sample_application.md) |
+| Guides | [UI](docs/ui_testing_guide.md) · [API](docs/api_testing_guide.md) · [Integration](docs/integration_testing_guide.md) · [BDD](docs/bdd_guide.md) · [Reporting](docs/reporting_guide.md) · [AI](docs/ai_guide.md) · [CI](docs/ci_guide.md) · [Sample app](docs/sample_application.md) |
 | Sample report | [docs/sample-report/index.html](docs/sample-report/index.html) (single file - open in a browser) |
 
 ---
@@ -61,10 +61,12 @@ uv run pytest -n 4 --browser chromium --browser firefox --browser webkit
 uv run pytest tests/ui --headed --slowmo 300    # watch the browser
 uv run pytest --env ci                          # config/environments/ci.yaml
 uv run pytest -m unit                           # framework self-tests (no app, no browser)
+uv run pytest -m bdd                            # Gherkin scenarios (tests/bdd, pytest-bdd)
 ```
 The sample app is **started automatically** when a test needs it and stopped afterwards.
 Markers: `smoke` and `sanity` are subsets of `regression` (= every UI/API/integration test);
-`ui`, `api`, `integration`, `unit` are applied from the folder.
+`ui`, `api`, `integration`, `unit` are applied from the folder; `bdd` from `tests/bdd/`
+(plus the layer of `tests/bdd/<layer>/`), so `-m smoke` or `-m ui` include BDD scenarios.
 
 Presets (same on every OS):
 ```powershell
@@ -73,7 +75,7 @@ powershell -File scripts\run_tests.ps1 -Suite regression -Browsers chromium,fire
 ```bash
 bash scripts/run_tests.sh api --workers 8 --report
 ```
-Suites: `smoke`, `sanity`, `regression`, `unit`, `api`, `ui`, `integration`, `full`.
+Suites: `smoke`, `sanity`, `regression`, `unit`, `api`, `ui`, `integration`, `bdd`, `full`.
 
 ## 4. Reports
 
@@ -87,6 +89,19 @@ bash scripts/report.sh --open
 Add `-SingleFile` / `--single-file` for one shareable `index.html`. Failed UI tests carry a
 screenshot, Playwright trace and DOM snapshot; failed API tests the redacted request/response.
 Trends build up across runs. Details: [docs/reporting_guide.md](docs/reporting_guide.md).
+
+### BDD (Gherkin)
+Feature files in `tests/bdd/features/` run with pytest-bdd on the same page objects,
+fixtures, Allure reporting and parallel execution. Example (`login.feature`):
+```gherkin
+  @smoke
+  Scenario: Admin logs in with valid credentials
+    Given I am not logged in
+    And I am on the login page
+    When I log in with the "admin" account
+    Then I see the dashboard greeting "Welcome, Admin User!"
+```
+Writing features and steps: [docs/bdd_guide.md](docs/bdd_guide.md).
 
 ## 5. Sample application (run it yourself)
 

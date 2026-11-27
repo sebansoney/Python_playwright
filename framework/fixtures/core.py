@@ -88,7 +88,13 @@ def pytest_report_header(config: pytest.Config) -> list[str]:
 
 
 def auto_markers(parts: tuple[str, ...]) -> list[str]:
-    """Markers implied by a test's location below tests/ (e.g. ("ui", "test_x.py"))."""
+    """Markers implied by a test's location below tests/ (e.g. ("ui", "test_x.py")).
+
+    Gherkin scenarios live in tests/bdd/<layer>/ and get ``bdd`` plus that layer's markers,
+    so ``-m smoke`` or ``-m ui`` select both styles and ``-m bdd`` / ``-m "not bdd"`` split them.
+    """
+    if parts and parts[0] == "bdd":
+        return ["bdd", *auto_markers(parts[1:])] if len(parts) > 2 else ["bdd"]
     layer = _FOLDER_MARKERS.get(parts[0]) if parts else None
     if layer is None:
         return []

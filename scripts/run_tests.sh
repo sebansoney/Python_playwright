@@ -3,7 +3,7 @@
 #
 # Usage:  bash scripts/run_tests.sh [suite] [--browsers chromium,firefox] [--workers N|auto|0]
 #                                   [--env ci] [--headed] [--report] [--ai-analysis]
-# Suites: smoke (default) | sanity | regression | unit | api | ui | integration | full
+# Suites: smoke (default) | sanity | regression | unit | api | ui | integration | bdd | full
 set -uo pipefail
 cd "$(dirname "$0")/.."
 
@@ -26,10 +26,11 @@ case "$SUITE" in
   sanity) SEL=(-m sanity) ;;
   regression) SEL=(-m regression) ;;
   unit) SEL=(-m unit) ;;
-  api) SEL=(tests/api) ;;
-  ui) SEL=(tests/ui) ;;
-  integration) SEL=(tests/integration) ;;
-  full) SEL=(tests/unit tests/api tests/ui tests/integration) ;;
+  api) SEL=(-m api) ;;                  # plain + BDD API tests
+  ui) SEL=(-m ui) ;;                    # plain + BDD UI tests
+  integration) SEL=(-m integration) ;;
+  bdd) SEL=(-m bdd) ;;                  # Gherkin scenarios only
+  full) SEL=(tests/unit tests/api tests/ui tests/integration tests/bdd) ;;
   *) echo "unknown suite: $SUITE"; exit 2 ;;
 esac
 

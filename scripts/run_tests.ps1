@@ -6,9 +6,9 @@
 #   powershell -File scripts\run_tests.ps1 -Suite api -Workers 8 -Report
 #   powershell -File scripts\run_tests.ps1 -Suite full -Env ci -AiAnalysis
 #
-# Suites: smoke | sanity | regression | unit | api | ui | integration | full
+# Suites: smoke | sanity | regression | unit | api | ui | integration | bdd | full
 param(
-    [ValidateSet("smoke", "sanity", "regression", "unit", "api", "ui", "integration", "full")]
+    [ValidateSet("smoke", "sanity", "regression", "unit", "api", "ui", "integration", "bdd", "full")]
     [string]$Suite = "smoke",
     [string[]]$Browsers = @("chromium"),
     [string]$Workers = "4",          # number or "auto"; "0" = no parallelism
@@ -24,10 +24,11 @@ $selection = switch ($Suite) {
     "sanity"      { @("-m", "sanity") }
     "regression"  { @("-m", "regression") }
     "unit"        { @("-m", "unit") }
-    "api"         { @("tests/api") }
-    "ui"          { @("tests/ui") }
-    "integration" { @("tests/integration") }
-    "full"        { @("tests/unit", "tests/api", "tests/ui", "tests/integration") }
+    "api"         { @("-m", "api") }           # plain + BDD API tests
+    "ui"          { @("-m", "ui") }            # plain + BDD UI tests
+    "integration" { @("-m", "integration") }
+    "bdd"         { @("-m", "bdd") }           # Gherkin scenarios only
+    "full"        { @("tests/unit", "tests/api", "tests/ui", "tests/integration", "tests/bdd") }
 }
 
 $pytestArgs = @($selection)

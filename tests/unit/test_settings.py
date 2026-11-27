@@ -104,6 +104,11 @@ def test_anthropic_key_uses_standard_variable_name(monkeypatch: pytest.MonkeyPat
         (("integration", "test_x.py"), ["integration", "regression"]),
         (("unit", "test_settings.py"), ["unit"]),  # framework self-tests are not regression
         (("ai_live", "test_claude_live.py"), []),  # opt-in, billed
+        # Gherkin scenarios: "bdd" plus the layer of tests/bdd/<layer>/
+        (("bdd", "ui", "test_login.py"), ["bdd", "ui", "regression"]),
+        (("bdd", "api", "test_users.py"), ["bdd", "api", "regression"]),
+        (("bdd", "integration", "test_x.py"), ["bdd", "integration", "regression"]),
+        (("bdd", "conftest.py"), ["bdd"]),
     ],
 )
 def test_auto_markers_put_every_functional_test_in_regression(

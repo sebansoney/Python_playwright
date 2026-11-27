@@ -27,6 +27,7 @@ dependencies = [
     "filelock>=3.16,<4",
     # AI (optional at runtime: framework works without a key)
     "anthropic>=0.40",
+    "pytest-bdd>=9.0.1,<10",
 ]
 
 [dependency-groups]
@@ -56,6 +57,8 @@ default-groups = ["app", "dev"]
 [tool.pytest.ini_options]
 minversion = "8.0"
 testpaths = ["tests"]
+# Gherkin feature files (pytest-bdd): scenarios("ui/login.feature") is relative to this.
+bdd_features_base_dir = "tests/bdd/features"
 pythonpath = ["."]
 addopts = [
     "-ra",
@@ -70,6 +73,7 @@ markers = [
     "api: REST API tests (auto-applied from tests/api)",
     "integration: combined UI + API tests (auto-applied from tests/integration)",
     "unit: framework self-tests, no app or browser needed (auto-applied from tests/unit)",
+    "bdd: Gherkin scenarios (auto-applied from tests/bdd; layer marker from tests/bdd/<layer>)",
     "ai_live: real Claude API calls - cost money; run only with FW_AI_LIVE=1 and an API key",
 ]
 xfail_strict = true

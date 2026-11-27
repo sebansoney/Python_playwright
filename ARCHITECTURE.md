@@ -69,6 +69,7 @@ clients never assert business outcomes. Nothing outside `framework/ai` depends o
 │   └── ai/                     providers/, client (gate), factory, evidence, prompts/,
 │                               services/, cli
 ├── tests/                      unit/  ui/  api/  integration/  ai_live/ (opt-in, billed)
+│   └── bdd/                    features/*.feature (Gherkin), steps/ (shared), <layer>/test_*.py
 ├── sample_application/         backend/ (api, web, repository, schemas ...), frontend/,
 │                               database/ (runtime, git-ignored), requirements.txt
 ├── test_data/                  static inputs (images for upload tests)
@@ -282,3 +283,10 @@ UI and integration tests run on Chromium, Firefox and WebKit (55 x 3 per full cr
 | 9 | Actions pinned to verified current majors; `setup-uv` to an exact version | Avoid retired Node runtimes; setup-uv has no moving major tag. |
 | 10 | `regression` auto-applied to every ui/api/integration test; smoke and sanity are subsets | `-m regression` previously selected 121 of 151 functional tests and skipped every smoke/sanity test. |
 | 10 | Setup script warns about long project paths on Windows; AI factory reports the real import error | A clean-copy check in a deep folder broke the `anthropic` import (260-char path limit); the old message wrongly said "not installed". |
+| BDD | **pytest-bdd** (not behave); BDD added **alongside** the plain tests | Scenarios are pytest tests, so fixtures, xdist, reruns, pytest-playwright and Allure work unchanged; nothing that was green is replaced. |
+| BDD | pytest-bdd **9.x** | 8.1 is incompatible with pytest 9 (uses a removed private pytest attribute) - found on the first run. |
+| BDD | Features in `tests/bdd/features/<layer>/`, one test module per feature, shared steps star-imported by `tests/bdd/conftest.py` | pytest-bdd registers steps only where they are defined; one module per feature keeps node ids and step ownership clear. |
+| BDD | Markers `bdd` + layer from `tests/bdd/<layer>/`; run scripts and CI select layers by **marker** (`-m ui`, `-m api`) instead of folder | Both styles run in every suite and CI job without listing folders. |
+| BDD | Each Gherkin step is an Allure step; feature/story labels from `Feature:`/`Rule:`; step fixtures copied into `item.funcargs` | pytest-bdd resolves step fixtures lazily, so the failure hooks would otherwise find no page (no screenshot, trace, DOM snapshot) - found with a deliberately failing scenario. |
+| BDD | `tests/bdd/ui/conftest.py` requests `browser_name` for every UI scenario | pytest-playwright parametrizes browsers at collection; without it `--browser firefox --browser webkit` ran scenarios on one browser only (38 instead of 76) - found during verification. |
+| BDD | Accounts named by role in features; a self-test fails if a configured secret appears in a `.feature` file | Feature files are business documents that get shared; credentials stay in `.env`. |
