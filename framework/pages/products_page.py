@@ -72,20 +72,20 @@ class ProductsPage(BasePage):
 
     @step_method("Open edit form of product {sku}")
     def open_edit(self, sku: str) -> ProductFormPage:
-        self.row(sku).get_by_role("link", name="Edit").click()
+        DataTable.action(self.row(sku), "link", "Edit").click()
         return ProductFormPage(self.page, editing=True).expect_loaded()
 
     @step_method("Delete product {sku} (accept dialog: {confirm})")
     def delete(self, sku: str, confirm: bool = True) -> NextDialog:
         dialog = NextDialog(self.page, accept=confirm)
-        self.row(sku).get_by_role("button", name="Delete").click()
+        DataTable.action(self.row(sku), "button", "Delete").click()
         return dialog
 
     @step_method("Open product {sku} in a new tab")
     def view_in_new_tab(self, sku: str) -> ProductDetailPage:
         """'View' opens target=_blank: capture the new tab as a popup."""
         with self.page.expect_popup() as popup_info:
-            self.row(sku).get_by_role("link", name="View").click()
+            DataTable.action(self.row(sku), "link", "View").click()
         new_tab = popup_info.value
         new_tab.wait_for_load_state()
         return ProductDetailPage(new_tab)

@@ -41,13 +41,13 @@ class UsersPage(BasePage):
 
     @step_method("Open edit form of user {email}")
     def open_edit(self, email: str) -> UserFormPage:
-        self.row(email).get_by_role("link", name="Edit").click()
+        DataTable.action(self.row(email), "link", "Edit").click()
         return UserFormPage(self.page, editing=True).expect_loaded()
 
     @step_method("Delete user {email} (accept dialog: {confirm})")
     def delete(self, email: str, confirm: bool = True) -> NextDialog:
         dialog = NextDialog(self.page, accept=confirm)
-        self.row(email).get_by_role("button", name="Delete").click()
+        DataTable.action(self.row(email), "button", "Delete").click()
         return dialog
 
 

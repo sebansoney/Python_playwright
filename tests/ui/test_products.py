@@ -166,3 +166,25 @@ def test_cancelling_delete_keeps_product(
     expect(products.row(product.sku)).to_be_visible()
     assert dialog.was_shown
     assert backdoor.get_product(created["id"]) is not None
+
+
+@pytest.mark.regression
+def test_row_actions_when_product_name_contains_action_words(
+    admin_page: Page, product_factory: ProductFactory
+) -> None:
+    """Row links are named "View <product>", "Edit <product>", "Delete <product>": a product
+    called e.g. "Interview Credit Undeleted" must not make "View"/"Edit"/"Delete" ambiguous.
+    Found by a regression run where a random name contained "Interview"."""
+    product, _ = product_factory(name=f"Interview Credit Undeleted {build_product().sku}")
+    products = ProductsPage(admin_page).open().search(product.sku)
+
+    detail = products.view_in_new_tab(product.sku)
+    expect(detail.sku).to_have_text(product.sku)
+    detail.page.close()
+
+    form = products.open_edit(product.sku)
+    form.form.expect_value("Name", product.name)
+    admin_page.go_back()
+
+    dialog = ProductsPage(admin_page).delete(product.sku, confirm=False)
+    assert dialog.was_shown

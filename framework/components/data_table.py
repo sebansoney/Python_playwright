@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import re
+from typing import Literal
+
 from playwright.sync_api import Locator, expect
 
 
@@ -29,6 +32,15 @@ class DataTable:
 
     def cell(self, row: Locator, header: str) -> Locator:
         return row.get_by_role("cell").nth(self.headers().index(header))
+
+    @staticmethod
+    def action(row: Locator, role: Literal["link", "button"], name: str) -> Locator:
+        """A row's action control ("View", "Edit", "Delete").
+
+        Their accessible names include the record name ("View Sienna Interview 1A2B"), so a
+        plain ``name="View"`` substring match also hits "Edit Sienna Interview ..." - a
+        real failure seen with random test data. Anchor the action word at the start."""
+        return row.get_by_role(role, name=re.compile(rf"^{re.escape(name)}\b"))
 
     def expect_row_count(self, count: int) -> None:
         expect(self.rows).to_have_count(count)
