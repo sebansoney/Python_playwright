@@ -1,6 +1,6 @@
 # Development Status
 
-_Last updated: 2026-11-27_
+_Last updated: 2026-12-02_
 
 ## Current state
 **All 10 phases complete.** Repository: <https://github.com/sebansoney/Python_playwright> (public).
@@ -39,13 +39,21 @@ B1 verification (2026-11-27):
 | Deliberately failing scenario (removed afterwards) | Allure: Gherkin steps, failed step marked, screenshot, trace, DOM snapshot; undefined step shows a paste-ready snippet |
 | Framework self-tests | 87 passed (12 new: BDD markers, scenario lookup, no secrets in features, every feature bound) |
 | ruff check / format | clean |
-| GitHub Actions | not run yet (changes not pushed) |
+| GitHub Actions | run #11 (`b305882`): all 6 jobs green |
 
 Found and fixed while building B1: pytest-bdd 8.1 does not work with pytest 9 (moved to 9.0.1);
 BDD failures had no screenshot/trace/DOM attachments (step fixtures were invisible to the
 reporting hooks); `--browser a --browser b` ran BDD scenarios on one browser only; the Allure
 feature label used the file name instead of the Gherkin `Feature:` (pytest-bdd 9 moved the
 scenario lookup).
+
+## Regression runs after the project
+| Date | Run | Result |
+|---|---|---|
+| 2026-12-02 | GitHub Actions run #16 (`a22792e`, locator fix) | all 6 jobs green |
+| 2026-12-02 | Full suite in visible Google Chrome (`--browser-channel chrome --headed`, `-n 4`) | 277 passed in 2 min 25 s |
+| 2026-11-27 | Full suite, Chromium + Firefox + WebKit, after the locator fix | 465 passed in 3 min 54 s; summary emailed |
+| 2026-11-27 | Full suite, Chromium + Firefox + WebKit | 460 passed, 2 failed: the locator bug above, and one WebKit timing flake (Log in button not stable within 10 s under full load; passed on rerun, no code change) |
 
 ## Phase summary
 | Phase | Delivered | Key verification |
@@ -74,6 +82,7 @@ scenario lookup).
 | 7 | Framework | test names/parameters/messages unredacted in Allure; redaction over-masking fixture names |
 | 9 | Config / CI | rerun patterns could never match; assertions could be rerun via exception chain; workflow summary step and `setup-uv@v10` would have failed |
 | 10 | Framework | `-m regression` skipped all smoke/sanity tests; AI import failure in deep Windows paths reported as "not installed"; corrupted script commands in README |
+| After 10 | Framework | **ambiguous row-action locators**: `name="View"` matched as a substring, so a random product named "... Interview ..." also hit its "Edit ..." link (strict-mode violation). Found by a 3-browser full regression on 2026-11-27; fixed with `DataTable.action` (anchored match) + regression test, commit `a22792e` |
 
 ## Phase 10 details
 - [x] Baseline: files flagged as changed matched the last state; lint + self-tests clean
